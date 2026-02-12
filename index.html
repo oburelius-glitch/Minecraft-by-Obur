@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Minecraft Geliştirme</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif; background: #000; }
+        #crosshair {
+            position: fixed; top: 50%; left: 50%;
+            width: 20px; height: 20px; color: white;
+            font-size: 24px; transform: translate(-50%, -50%);
+            pointer-events: none; z-index: 10;
+        }
+        #hotbar {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%); display: flex;
+            gap: 8px; background: rgba(0,0,0,0.7); padding: 8px;
+            border: 2px solid #444; border-radius: 5px;
+        }
+        .slot {
+            width: 50px; height: 50px; border: 2px solid #555;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.1); position: relative;
+        }
+        .slot.selected { border-color: #fff; background: rgba(255,255,255,0.2); }
+        .slot img {
+            width: 32px; height: 32px;
+            image-rendering: pixelated;
+        }
+        .count { position: absolute; bottom: 2px; right: 5px; font-size: 12px; color: white; font-weight: bold; }
+        
+        #crafting-screen {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9); border: 4px solid #444;
+            padding: 20px; display: none; color: white; z-index: 100;
+            text-align: center; border-radius: 10px;
+        }
+        .craft-grid {
+            display: grid; grid-template-columns: repeat(2, 60px);
+            gap: 10px; margin: 15px auto; width: 130px;
+        }
+        .c-slot {
+            width: 60px; height: 60px; border: 2px solid #777;
+            background: #222; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; font-size: 20px;
+        }
+        #craft-btn { width: 100%; padding: 10px; cursor: pointer; background: #28a745; color: white; border: none; font-weight: bold;}
+
+        /* Kırılma çubuğu (break progress bar) */
+        .break-ui {
+  position: fixed;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 30;
+  display: none;
+}
+
+.progress-container {
+  width: 240px;
+  height: 28px;
+  background: rgba(0,0,0,0.7);
+  border: 2px solid #666;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 12px rgba(0,0,0,0.8);
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff5500, #ffaa00, #ff8800);
+  transition: width 0.12s linear;
+  box-shadow: inset 0 2px 6px rgba(255,255,255,0.3);
+}
+
+.crack-overlay {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 12px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 8px #ff6600);
+  transition: opacity 0.2s;
+}
+#inventory-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 60px);
+  gap: 6px;
+  background: #222;
+  padding: 12px;
+  border: 4px solid #555;
+}
+
+.inv-slot {
+  width: 60px;
+  height: 60px;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inv-slot img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+ 
+    </style>
+</head>
+<body>
+
+    
+
+
+
+
+    
+                    <div id="break-ui" class="break-ui">
+                <div class="crack-overlay" id="crack-level"></div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="break-bar"></div>
+                </div>
+                </div>
+    <div id="crosshair">+</div>
+    <div id="hotbar">
+        <div class="slot selected" id="slot1"><img src="grass_top3.png"><div class="count" id="cnt-dirt">0</div></div>
+        <div class="slot" id="slot2"><img src="stone.png"><div class="count" id="cnt-stone">0</div></div>
+        <div class="slot" id="slot3"><img src="log_side.png"><div class="count" id="cnt-log">0</div></div>
+        <div class="slot" id="slot4"><img src="iron_ore.jpg"><div class="count" id="cnt-iron">0</div></div>
+    </div>
+
+    <div id="crafting-screen">
+        <h3>ÜRETİM (C)</h3>
+        <div class="craft-grid">
+            <div class="c-slot" onclick="toggleCraftSlot(0)" id="cs0"></div>
+            <div class="c-slot" onclick="toggleCraftSlot(1)" id="cs1"></div>
+            <div class="c-slot" onclick="toggleCraftSlot(2)" id="cs2"></div>
+            <div class="c-slot" onclick="toggleCraftSlot(3)" id="cs3"></div>
+        </div>
+        <button id="craft-btn" onclick="attemptCraft()">ÜRET</button>
+    </div>
+
+    
+
+
+    <!-- Kırılma efekti için progress bar -->
+    <div id="break-ui">
+        <div id="break-bar"></div>
+    </div>
+
+    <script type="importmap"> 
+        { 
+            "imports": { 
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js" 
+            } 
+        } 
+    </script>
+    <script type="module" src="main.js"></script>
+    <div id="break-ui" style="display:none; position:fixed; top:60%; left:50%; transform:translate(-50%,-50%); width:200px; height:20px; border:2px solid white;">
+    <div id="break-bar" style="background:green; width:0%; height:100%;"></div>
+</div>
+
+<div id="crafting-screen" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.9); padding:20px; border:4px solid #555; z-index:100;">
+    <h3 style="color:white;">Üretim (C)</h3>
+    <div class="craft-grid" style="display:grid; grid-template-columns:repeat(2, 60px); gap:10px;">
+        <div class="inv-slot craft-input" data-craft="0"></div>
+        <div class="inv-slot craft-input" data-craft="1"></div>
+        <div class="inv-slot craft-input" data-craft="2"></div>
+        <div class="inv-slot craft-input" data-craft="3"></div>
+    </div>
+    <div id="craft-result" class="inv-slot" style="margin-top:20px; border-color:gold;"></div>
+</div>
+</body>
+</html>
+
+
+<!-- ENVANTER -->
+<div id="inventory-screen">
+
+  <div class="inv-grid">
+    
+
+    <!-- 27 slot -->
+    <div class="inv-slot" data-slot="0"></div>
+    <div class="inv-slot" data-slot="1"></div>
+    <div class="inv-slot" data-slot="2"></div>
+    <div class="inv-slot" data-slot="3"></div>
+    <div class="inv-slot" data-slot="4"></div>
+    <div class="inv-slot" data-slot="5"></div>
+    <div class="inv-slot" data-slot="6"></div>
+    <div class="inv-slot" data-slot="7"></div>
+    <div class="inv-slot" data-slot="8"></div>
+
+    <div class="inv-slot" data-slot="9"></div>
+    <div class="inv-slot" data-slot="10"></div>
+    <div class="inv-slot" data-slot="11"></div>
+    <div class="inv-slot" data-slot="12"></div>
+    <div class="inv-slot" data-slot="13"></div>
+    <div class="inv-slot" data-slot="14"></div>
+    <div class="inv-slot" data-slot="15"></div>
+    <div class="inv-slot" data-slot="16"></div>
+    <div class="inv-slot" data-slot="17"></div>
+
+    <div class="inv-slot" data-slot="18"></div>
+    <div class="inv-slot" data-slot="19"></div>
+    <div class="inv-slot" data-slot="20"></div>
+    <div class="inv-slot" data-slot="21"></div>
+    <div class="inv-slot" data-slot="22"></div>
+    <div class="inv-slot" data-slot="23"></div>
+    <div class="inv-slot" data-slot="24"></div>
+    <div class="inv-slot" data-slot="25"></div>
+    <div class="inv-slot" data-slot="26"></div>
+
+    <div class="inv-slot" data-slot="27"></div>
+    <div class="inv-slot" data-slot="28"></div>
+    <div class="inv-slot" data-slot="29"></div>
+    <div class="inv-slot" data-slot="30"></div>
+    <div class="inv-slot" data-slot="31"></div>
+    <div class="inv-slot" data-slot="32"></div>
+    <div class="inv-slot" data-slot="33"></div>
+    <div class="inv-slot" data-slot="34"></div>
+    <div class="inv-slot" data-slot="35"></div>
+
+    <div class="inv-slot" data-slot="36"></div>
+    <div class="inv-slot" data-slot="37"></div>
+    <div class="inv-slot" data-slot="38"></div>
+    <div class="inv-slot" data-slot="39"></div>
+    <div class="inv-slot" data-slot="40"></div>
+    <div class="inv-slot" data-slot="41"></div>
+    <div class="inv-slot" data-slot="42"></div>
+    <div class="inv-slot" data-slot="43"></div>
+    <div class="inv-slot" data-slot="44"></div>
+  </div>
+</div>
+<div id="crafting-screen" style="display:none;">
+    <h2 style="color:white;">Crafting</h2>
+    <div style="display:flex; align-items:center;">
+        <div class="craft-grid">
+            <div class="craft-input" data-craft="0"></div>
+            <div class="craft-input" data-craft="1"></div>
+            <div class="craft-input" data-craft="2"></div>
+            <div class="craft-input" data-craft="3"></div>
+            <div class="craft-input" data-craft="4"></div>
+            <div class="craft-input" data-craft="5"></div>
+            <div class="craft-input" data-craft="6"></div>
+            <div class="craft-input" data-craft="7"></div>
+            <div class="craft-input" data-craft="8"></div>
+        </div>
+        <div id="craft-result"></div>
+    </div>
+</div>

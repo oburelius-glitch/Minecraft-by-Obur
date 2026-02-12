@@ -1,0 +1,90 @@
+#inventory-screen, #crafting-screen {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border: 4px solid #555;
+    z-index: 100;
+}
+
+.craft-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 60px);
+    gap: 10px;
+}
+/* Envanteri ekranın soluna kaydır */
+#inventory-screen {
+    left: 30% !important; /* Ortadan sola aldık */
+}
+
+/* Crafting menüsünü ekranın sağına kaydır */
+#crafting-screen {
+    left: 70% !important; /* Ortadan sağa aldık */
+}
+#hotbar-container {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 5px;
+    border: 3px solid #333;
+    pointer-events: none; /* Oyuna tıklamayı engellemesin */
+}
+
+.hotbar-slot {
+    width: 50px;
+    height: 50px;
+    border: 2px solid #555;
+    background: #888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hotbar-slot img {
+    width: 40px;
+    height: 40px;
+    image-rendering: pixelated;
+}
+
+.hotbar-slot.selected {
+    border: 4px solid white;
+    background: #bbb;
+}
+/* Crafting ekranı */
+#crafting-screen {
+    position: fixed;
+    top: 50%; left: 70%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border: 4px solid #555;
+    z-index: 100;
+}
+
+/* 3x3 crafting grid */
+.craft-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    gap: 10px;
+}
+
+.craft-input {
+    width: 60px;
+    height: 60px;
+    border: 2px solid #555;
+    background: #222;
+    position: relative;
+}
+
+#craft-result {
+    width: 60px;
+    height: 60px;
+    border: 2px solid gold;
+    background: #444;
+    margin-left: 20px;
+}
